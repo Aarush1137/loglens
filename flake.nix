@@ -7,7 +7,7 @@
   in {
     packages = forAll (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
       default = pkgs.rustPlatform.buildRustPackage {
-        pname = "loglens"; version = "0.2.0"; src = self;
+        pname = "loglens"; version = "0.3.0"; src = self;
         cargoLock.lockFile = ./Cargo.lock;
         meta = with pkgs.lib; { description = "Analyse huge log files fast — streaming, parallel, TUI"; license = licenses.mit; mainProgram = "loglens"; };
       };

@@ -4,9 +4,11 @@
 <body><div class="wrap"><nav><strong>loglens</strong><span><a href="https://github.com/Aarush1137/loglens">GitHub</a> · <a href="https://aarush1137.github.io/portfolio/">Portfolio</a> · MIT</span></nav>
 <h1>loglens</h1><p class="tag">Analyse gigabyte log files without loading them into memory.</p>
 <p><a class="btn" href="https://github.com/Aarush1137/loglens">Get it on GitHub</a><a class="btn btn2" href="#install">Install</a></p>
-<img src="assets/demo.svg" alt="loglens terminal demo">
-<h2>Why loglens?</h2><p class="mut">Mainstream tools for this job are slow, memory-hungry, or unsafe. loglens is a small, fast Rust binary with a CLI for scripting and a terminal UI for humans — no runtime, no daemon, no account, works offline on Linux, macOS and Windows.</p>
-<div class="grid"><div class="card">Streaming + parallel byte-range analysis</div><div class="card">Level counts, error rate, top normalised messages</div><div class="card">Top IPs, HTTP status codes, hourly histogram</div><div class="card">Filter, JSON output, stdin, ratatui TUI</div></div>
+<img src="assets/demo.svg" alt="loglens animated terminal demo">
+<img src="assets/gui.svg" alt="loglens desktop GUI — summary cards, level bars, hourly histogram, top errors">
+<p class="mut">The desktop GUI (<code>--gui</code>): open a file (picker or drag-and-drop), hit Analyze, read the cards, bars and histogram. Mock screenshot with animated bars.</p>
+<h2>Why loglens?</h2><p class="mut">Mainstream tools for this job are slow, memory-hungry, or unsafe. loglens is a small, fast Rust binary with a CLI for scripting, a terminal UI and a desktop GUI for humans — no runtime, no daemon, no account, works offline on Linux, macOS and Windows.</p>
+<div class="grid"><div class="card">Streaming + parallel byte-range analysis</div><div class="card">Level counts, error rate, top normalised messages</div><div class="card">Top IPs, HTTP status codes, hourly histogram</div><div class="card">Filter, JSON output, stdin, ratatui TUI</div><div class="card">Desktop GUI (egui): file picker, Analyze, cards, level bars, histogram, top-errors tabs</div><div class="card">Drag-and-drop a log file, filter box, copy/export JSON report</div></div>
 <h2>Benchmark</h2><div class="card"><strong>30,500-line sample analysed instantly · 9.74% error rate detected</strong><p class="mut">Measured locally on the release build; indicative, not a lab benchmark.</p></div>
 <img src="assets/architecture.svg" alt="loglens architecture diagram">
 <h2 id="install">Install</h2><pre><code>git clone https://github.com/Aarush1137/loglens.git
@@ -15,6 +17,9 @@ cargo build --release
 ./target/release/loglens --help</code></pre>
 <h2>Usage</h2><pre><code>loglens app.log --top 20
 loglens app.log --filter timeout --json
-loglens --tui app.log</code></pre>
+loglens --tui app.log
+loglens --gui            # desktop GUI; pick or drag-and-drop a file
+loglens --gui app.log --filter timeout</code></pre>
+<h2>Desktop GUI</h2><p class="mut">New in v0.3.0, modelled on lnav / klogg / LogViewPlus and built with egui/eframe + native file dialogs (rfd): Open file picker, typed path or drag-and-drop, an Analyze button (background-thread analysis), summary cards for lines/errors/warnings/error rate, colour-coded level bars, a drawn hourly histogram with hover tooltips, tabbed top errors / messages / IPs / status codes with row search, a filter box, and copy/export JSON. Shortcuts: Ctrl+O open, Ctrl+R analyze, Ctrl+E export.</p>
 <h2>About</h2><p class="mut">loglens is a free, open-source (MIT) Rust desktop application by <a href="https://aarush1137.github.io/portfolio/">Aarush Jain</a>. Source, issues and contributions: <a href="https://github.com/Aarush1137/loglens">github.com/Aarush1137/loglens</a>.</p>
 <footer class="mut">© Aarush Jain · MIT Licence · Built with Rust</footer></div></body></html>

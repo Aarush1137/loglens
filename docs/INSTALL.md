@@ -1,6 +1,6 @@
 # Installing loglens
 
-Analyse huge log files fast — streaming, parallel, TUI.
+Analyse huge log files fast — streaming, parallel, CLI + TUI + desktop GUI (`loglens --gui`).
 
 ## One-liner (Linux/macOS)
 ```sh

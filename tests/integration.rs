@@ -105,3 +105,27 @@ fn cli_text_json_and_filter() {
 
     std::fs::remove_file(path).ok();
 }
+
+#[test]
+fn gui_flag_parsing_is_headless_safe() {
+    // These paths must fail/help before any window is opened, so they are
+    // safe to run without a display.
+    let bin = env!("CARGO_BIN_EXE_loglens");
+
+    let out = Command::new(bin).arg("--help").output().unwrap();
+    assert!(out.status.success());
+    assert!(String::from_utf8(out.stdout).unwrap().contains("--gui"));
+
+    for args in [
+        vec!["--gui", "--tui", "app.log"],
+        vec!["--gui", "--json", "app.log"],
+        vec!["--gui", "-"],
+    ] {
+        let out = Command::new(bin).args(&args).output().unwrap();
+        assert!(!out.status.success(), "{args:?} should be rejected");
+        assert!(
+            String::from_utf8(out.stderr).unwrap().contains("--gui"),
+            "{args:?}"
+        );
+    }
+}

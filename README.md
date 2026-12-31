@@ -4,16 +4,22 @@
 
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)](https://www.rust-lang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-11%20passing-brightgreen)](#development)
+[![Tests](https://img.shields.io/badge/tests-15%20passing-brightgreen)](#development)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](#installation)
 
-![loglens demo](assets/demo.svg)
+![loglens animated CLI demo](assets/demo.svg)
+
+![loglens desktop GUI](assets/gui.svg)
+
+*The desktop GUI (`--gui`): summary cards, level bars, hourly histogram and
+tabbed top-errors / messages / IPs / status codes. Mock screenshot — bars and
+histogram animate in, just like the real window fills after Analyze.*
 
 ## Why loglens?
 
 Mainstream tools for this job are slow, memory-hungry, or unsafe. loglens is a
-small, fast Rust binary with a CLI for scripting and a terminal UI for humans —
-no runtime, no daemon, no account, works offline.
+small, fast Rust binary with a CLI for scripting, a terminal UI, and a desktop
+GUI for humans — no runtime, no daemon, no account, works offline.
 
 ## Architecture
 
@@ -58,6 +64,10 @@ cat app.log | ./target/release/loglens -               # stream from stdin
 
 # Interactive TUI
 ./target/release/loglens --tui app.log
+
+# Desktop GUI (egui) — file optional; pick or drag-and-drop one in the window
+./target/release/loglens --gui
+./target/release/loglens --gui app.log --filter timeout --top 20
 ```
 
 ### TUI keys
@@ -72,6 +82,30 @@ cat app.log | ./target/release/loglens -               # stream from stdin
 The TUI shows a header (file, line count, error rate), colour-coded level
 bars, the hourly histogram, a scrollable top-errors/warnings list, and
 top IPs / status codes.
+
+### Desktop GUI (`--gui`)
+
+Modelled on mainstream log viewers (lnav, klogg, LogViewPlus), built with
+[egui/eframe](https://github.com/emilk/egui) and native file dialogs via
+[`rfd`](https://github.com/PolyMeilex/rfd):
+
+- **Open** a file with the native picker, a typed path, or drag-and-drop onto
+  the window, then hit **Analyze** (analysis runs on a background thread, so
+  the window stays responsive on huge files)
+- **Summary cards** — lines, errors, warnings, error rate, unique messages
+- **Level bars** — colour-coded `ERROR`/`WARN`/`INFO`/`DEBUG`/other counts
+  with percentages
+- **Hourly histogram** — drawn bars with hover tooltips (bucket + line count)
+- **Tabbed top lists** — top errors/warnings, top messages, top IPs and
+  status codes (with reason phrases, e.g. `404 Not Found`), each with count
+  bars and a row-search box
+- **Filter box** — re-analyses counting only lines containing the term
+  (case-insensitive, same as `--filter`); top-N slider for list length
+- **Copy text report / Copy JSON / Export JSON...** (native save dialog)
+
+Shortcuts: `Ctrl+O` open, `Ctrl+R` or `F5` analyze, `Ctrl+E` export JSON,
+`Enter` in the path/filter box analyzes. `--gui` cannot be combined with
+`--tui`/`--json` or stdin (`-`).
 
 ### Example
 
@@ -109,12 +143,16 @@ src/lib.rs    core library (no terminal code)
               analyze_file   (≥1 MiB: chunk_ranges() splits on newlines,
                               rayon par-iter over ranges, Stats::merge)
 src/main.rs   CLI argument parsing + ratatui/crossterm TUI
-tests/        integration tests (file analysis, parallel == streaming, CLI)
+src/gui.rs    egui/eframe desktop GUI (--gui): rfd file dialogs, background
+              analysis thread, cards / level bars / drawn histogram / tabs
+tests/        integration tests (file analysis, parallel == streaming, CLI,
+              --gui flag parsing)
 ```
 
-Dependencies are deliberately light: `rayon` for parallelism,
-`ratatui` + `crossterm` for the TUI. JSON is serialised by hand and
-parsing uses no regex crate.
+Dependencies: `rayon` for parallelism, `ratatui` + `crossterm` for the TUI,
+`eframe` (egui, glow renderer) + `rfd` (native dialogs; xdg-portal on Linux,
+no GTK) for the GUI. The core library (`src/lib.rs`) stays dependency-light:
+JSON is serialised by hand and parsing uses no regex crate.
 
 Design notes:
 
@@ -142,7 +180,7 @@ MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Aarush Jain.
 ## Development
 
 ```sh
-cargo test            # 11 tests
+cargo test            # 15 tests
 cargo build --release
 cargo clippy --all-targets   # if clippy is installed
 ```

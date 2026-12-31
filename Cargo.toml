@@ -1,8 +1,8 @@
 [package]
 name = "loglens"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "Fast streaming/parallel log analyzer for large files, with CLI, JSON and a ratatui TUI"
+description = "Fast streaming/parallel log analyzer for large files, with CLI, JSON, a ratatui TUI and an egui GUI"
 license = "MIT"
 repository = "https://github.com/Aarush1137/loglens"
 homepage = "https://github.com/Aarush1137/loglens"
@@ -21,6 +21,17 @@ path = "src/main.rs"
 ratatui = "0.29"
 crossterm = "0.28"
 rayon = "1.10"
+# Desktop GUI (--gui). glow renderer + bundled fonts; x11/wayland on Linux.
+eframe = { version = "0.32", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "x11",
+    "wayland",
+] }
+# Native open/save file dialogs for the GUI. Default features are
+# xdg-portal + async-std on Linux (no GTK); the async runtime feature is
+# required or ashpd/zbus fail to compile.
+rfd = "0.15"
 
 [profile.release]
 opt-level = 3

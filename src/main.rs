@@ -1,10 +1,13 @@
-//! LogLens CLI + TUI.
+//! LogLens CLI + TUI + GUI.
 //!
 //! ```text
 //! loglens <file> [--filter TERM] [--top N] [--json]
 //! loglens --tui <file> [--filter TERM] [--top N]
+//! loglens --gui [file] [--filter TERM] [--top N]
 //! loglens -            # stream from stdin
 //! ```
+
+mod gui;
 
 use std::io::{self, BufReader};
 use std::process::ExitCode;
@@ -17,9 +20,12 @@ LogLens — fast log analyzer for large files
 USAGE:
     loglens <FILE> [--filter TERM] [--top N] [--json]
     loglens --tui <FILE> [--filter TERM] [--top N]
+    loglens --gui [FILE] [--filter TERM] [--top N]
     loglens - [--filter TERM] [--json]        read from stdin
 
 OPTIONS:
+    --gui           open the desktop GUI (egui); FILE optional, or pick /
+                    drag-and-drop a file in the window
     --tui           open the interactive terminal UI
     --filter TERM   only count lines containing TERM (case-insensitive; alias --grep)
     --top N         entries per \"top\" list (default 10)
@@ -31,10 +37,18 @@ TUI KEYS:
     q / Esc         quit
     ↑/↓ or j/k      scroll the top-errors list
     PgUp/PgDn       scroll by a page
+
+GUI:
+    Open file... picker, typed path, or drag-and-drop; Analyze button,
+    filter box, level bars, hourly histogram, top errors/messages/IPs/
+    status tabs, copy/export JSON. Shortcuts: Ctrl+O open, Ctrl+R / F5
+    analyze, Ctrl+E export JSON.
 ";
 
 struct Args {
-    file: String,
+    /// `None` only for `--gui` with no file (pick one in the window).
+    file: Option<String>,
+    gui: bool,
     tui: bool,
     json: bool,
     config: Config,
@@ -42,6 +56,7 @@ struct Args {
 
 fn parse_args(argv: &[String]) -> Result<Option<Args>, String> {
     let mut file: Option<String> = None;
+    let mut gui = false;
     let mut tui = false;
     let mut json = false;
     let mut config = Config::default();
@@ -63,6 +78,7 @@ fn parse_args(argv: &[String]) -> Result<Option<Args>, String> {
                 println!("loglens {}", env!("CARGO_PKG_VERSION"));
                 return Ok(None);
             }
+            "--gui" => gui = true,
             "--tui" => tui = true,
             "--json" => json = true,
             "--filter" | "--grep" => config.filter = Some(value("--filter")?),
@@ -89,12 +105,24 @@ fn parse_args(argv: &[String]) -> Result<Option<Args>, String> {
         }
         i += 1;
     }
-    let file = file.ok_or_else(|| "missing FILE (try --help)".to_string())?;
-    if tui && file == "-" {
+    if gui && tui {
+        return Err("--gui and --tui cannot be combined".to_string());
+    }
+    if gui && json {
+        return Err("--gui and --json cannot be combined (export JSON from the GUI)".to_string());
+    }
+    if !gui && file.is_none() {
+        return Err("missing FILE (try --help)".to_string());
+    }
+    if tui && file.as_deref() == Some("-") {
         return Err("--tui needs a real file, not stdin".to_string());
+    }
+    if gui && file.as_deref() == Some("-") {
+        return Err("--gui needs a real file, not stdin".to_string());
     }
     Ok(Some(Args {
         file,
+        gui,
         tui,
         json,
         config,
@@ -111,21 +139,33 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let stats = if args.file == "-" {
+    if args.gui {
+        // The GUI analyses on a background thread; the file is optional.
+        return match gui::run(args.file, &args.config) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("loglens: GUI failed: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    // Non-GUI modes always have a file (enforced in parse_args).
+    let file = args.file.as_deref().unwrap_or("-");
+    let stats = if file == "-" {
         let stdin = io::stdin();
         analyze_reader(BufReader::with_capacity(64 * 1024, stdin.lock()), &args.config)
     } else {
-        analyze_file(&args.file, &args.config)
+        analyze_file(file, &args.config)
     };
     let stats = match stats {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("loglens: cannot analyse {}: {e}", args.file);
+            eprintln!("loglens: cannot analyse {file}: {e}");
             return ExitCode::FAILURE;
         }
     };
     if args.tui {
-        match tui::run(&args.file, &stats, &args.config) {
+        match tui::run(file, &stats, &args.config) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("loglens: TUI failed: {e}");
@@ -136,7 +176,7 @@ fn main() -> ExitCode {
         print!("{}", stats.to_json(args.config.top_n));
         ExitCode::SUCCESS
     } else {
-        println!("File: {}", args.file);
+        println!("File: {file}");
         print!("{}", stats.to_text(args.config.top_n, args.config.filter.as_deref()));
         ExitCode::SUCCESS
     }
