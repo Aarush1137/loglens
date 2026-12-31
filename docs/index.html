@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>loglens — Analyse gigabyte log files without loading them into memory.</title><meta name="description" content="Analyse gigabyte log files without loading them into memory. Free, open-source Rust desktop app by Aarush Jain.">
+<style>:root{--c:#38bdf8}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0f17;color:#e7edf7;line-height:1.6}a{color:var(--c)}.wrap{max-width:980px;margin:auto;padding:28px 20px 70px}nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{font-size:clamp(44px,8vw,84px);margin:.35em 0 .1em;letter-spacing:-.04em}.tag{font-size:clamp(19px,3vw,28px);color:#aebbd0;max-width:720px}.btn{display:inline-block;background:var(--c);color:#111;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;margin:8px 8px 8px 0}.btn2{background:#182235;color:#fff;border:1px solid #2b3a55}img{width:100%;border-radius:16px;border:1px solid #24324d;margin:22px 0;background:#111827}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:#121a2a;border:1px solid #24324d;border-radius:16px;padding:20px}pre{background:#05080f;padding:18px;border-radius:14px;overflow:auto;border:1px solid #24324d}code{color:#c4f1d5}.mut{color:#93a4bd}footer{margin-top:50px;border-top:1px solid #24324d;padding-top:20px}</style></head>
+<body><div class="wrap"><nav><strong>loglens</strong><span><a href="https://github.com/Aarush1137/loglens">GitHub</a> · <a href="https://aarush1137.github.io/portfolio/">Portfolio</a> · MIT</span></nav>
+<h1>loglens</h1><p class="tag">Analyse gigabyte log files without loading them into memory.</p>
+<p><a class="btn" href="https://github.com/Aarush1137/loglens">Get it on GitHub</a><a class="btn btn2" href="#install">Install</a></p>
+<img src="assets/demo.svg" alt="loglens terminal demo">
+<h2>Why loglens?</h2><p class="mut">Mainstream tools for this job are slow, memory-hungry, or unsafe. loglens is a small, fast Rust binary with a CLI for scripting and a terminal UI for humans — no runtime, no daemon, no account, works offline on Linux, macOS and Windows.</p>
+<div class="grid"><div class="card">Streaming + parallel byte-range analysis</div><div class="card">Level counts, error rate, top normalised messages</div><div class="card">Top IPs, HTTP status codes, hourly histogram</div><div class="card">Filter, JSON output, stdin, ratatui TUI</div></div>
+<h2>Benchmark</h2><div class="card"><strong>30,500-line sample analysed instantly · 9.74% error rate detected</strong><p class="mut">Measured locally on the release build; indicative, not a lab benchmark.</p></div>
+<img src="assets/architecture.svg" alt="loglens architecture diagram">
+<h2 id="install">Install</h2><pre><code>git clone https://github.com/Aarush1137/loglens.git
+cd loglens
+cargo build --release
+./target/release/loglens --help</code></pre>
+<h2>Usage</h2><pre><code>loglens app.log --top 20
+loglens app.log --filter timeout --json
+loglens --tui app.log</code></pre>
+<h2>About</h2><p class="mut">loglens is a free, open-source (MIT) Rust desktop application by <a href="https://aarush1137.github.io/portfolio/">Aarush Jain</a>. Source, issues and contributions: <a href="https://github.com/Aarush1137/loglens">github.com/Aarush1137/loglens</a>.</p>
+<footer class="mut">© Aarush Jain · MIT Licence · Built with Rust</footer></div></body></html>
