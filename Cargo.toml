@@ -1,6 +1,6 @@
 [package]
 name = "loglens"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Fast streaming/parallel log analyzer for large files, with CLI, JSON and a ratatui TUI"
 license = "MIT"
@@ -26,3 +26,12 @@ rayon = "1.10"
 opt-level = 3
 lto = true
 codegen-units = 1
+
+[package.metadata.deb]
+maintainer = "Aarush Jain"
+copyright = "2026, Aarush Jain"
+license-file = ["LICENSE", "0"]
+extended-description = "Analyse huge log files fast — streaming, parallel, TUI"
+section = "utils"
+priority = "optional"
+assets = [["target/release/loglens", "usr/bin/", "755"], ["README.md", "usr/share/doc/loglens/", "644"]]

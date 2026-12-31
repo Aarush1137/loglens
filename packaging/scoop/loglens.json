@@ -1,0 +1,10 @@
+{
+ "version":"0.2.0",
+ "description":"Analyse huge log files fast — streaming, parallel, TUI",
+ "homepage":"https://github.com/Aarush1137/loglens",
+ "license":"MIT",
+ "url":"https://github.com/Aarush1137/loglens/releases/download/v0.2.0/loglens-x86_64-pc-windows-msvc.zip",
+ "bin":"loglens.exe",
+ "checkver":"github",
+ "autoupdate":{"url":"https://github.com/Aarush1137/loglens/releases/download/v$version/loglens-x86_64-pc-windows-msvc.zip"}
+}

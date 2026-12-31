@@ -1,0 +1,12 @@
+pkgname=loglens
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Analyse huge log files fast — streaming, parallel, TUI"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Aarush1137/loglens"
+license=('MIT')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/Aarush1137/loglens/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+build() { cd "$pkgname-$pkgver"; cargo build --release --locked; }
+package() { cd "$pkgname-$pkgver"; install -Dm755 "target/release/loglens" "$pkgdir/usr/bin/loglens"; install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"; }
